@@ -30,14 +30,16 @@ codebase relative to the pinned upstream commit.
 
 ---
 
-## Configuration
+## Configuration & OpenAPI
 
 | Path | Change |
 |------|--------|
 | `spring-petclinic-config-server/src/main/resources/application.yml` | Set default profile to `native`, updated `searchLocations` to `${CONFIG_REPO:file:/config,file:./config}` |
 | `config/` | Vendored config files from `spring-petclinic-microservices-config` repository instead of cloning at runtime |
+| `config/application.yml` | Added `server.error.include-stacktrace: always`, `include-message: always`, `include-exception: true` for 500 error debugging |
+| `pom.xml` & service `pom.xml`s | Added `springdoc-openapi-starter-webmvc-ui` to domain services and `springdoc-openapi-starter-webflux-ui` to API Gateway for `/v3/api-docs` |
 
-**Reason**: Eliminates runtime Git dependency. Native profile reads from local mounted files in Kubernetes.
+**Reason**: Eliminates runtime Git dependency, surfaces error stacktraces for benchmark diagnostics, and generates OpenAPI specifications from runtime endpoints.
 
 ---
 
