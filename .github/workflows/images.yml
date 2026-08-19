@@ -1,0 +1,85 @@
+name: Build and Publish Docker Images
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service_dir: spring-petclinic-config-server
+            image_name: spring-petclinic-config-server
+            exposed_port: 8888
+          - service_dir: spring-petclinic-discovery-server
+            image_name: spring-petclinic-discovery-server
+            exposed_port: 8761
+          - service_dir: spring-petclinic-customers-service
+            image_name: spring-petclinic-customers-service
+            exposed_port: 8081
+          - service_dir: spring-petclinic-visits-service
+            image_name: spring-petclinic-visits-service
+            exposed_port: 8082
+          - service_dir: spring-petclinic-vets-service
+            image_name: spring-petclinic-vets-service
+            exposed_port: 8083
+          - service_dir: spring-petclinic-api-gateway
+            image_name: spring-petclinic-api-gateway
+            exposed_port: 8080
+          - service_dir: spring-petclinic-admin-server
+            image_name: spring-petclinic-admin-server
+            exposed_port: 9090
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata for Docker
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_PREFIX }}/${{ matrix.image_name }}
+          tags: |
+            type=sha,format=long
+            type=sha,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: docker/Dockerfile
+          build-args: |
+            SERVICE_NAME=${{ matrix.service_dir }}
+            EXPOSED_PORT=${{ matrix.exposed_port }}
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
