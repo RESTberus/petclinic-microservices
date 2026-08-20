@@ -394,6 +394,35 @@
         }
       }
     },
+    "/api/visit/pets/visits": {
+      "get": {
+        "operationId": "readVisitsForPets",
+        "summary": "List visits for multiple pets",
+        "tags": ["visits"],
+        "parameters": [
+          {
+            "name": "petId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": { "type": "integer", "format": "int32" }
+            },
+            "example": [1, 2, 3]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Visits grouped response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Visits" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/gateway/owners/{ownerId}": {
       "get": {
         "operationId": "getOwnerDetails",
@@ -431,7 +460,7 @@
           "lastName": { "type": "string", "minLength": 1, "example": "Franklin" },
           "address": { "type": "string", "minLength": 1, "example": "110 W. Liberty St." },
           "city": { "type": "string", "minLength": 1, "example": "Madison" },
-          "telephone": { "type": "string", "minLength": 1, "pattern": "^[0-9]{10}$", "example": "6085551023" }
+          "telephone": { "type": "string", "minLength": 1, "pattern": "^[0-9]{1,12}$", "example": "6085551023" }
         }
       },
       "Owner": {
@@ -494,7 +523,8 @@
           "specialties": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/Specialty" }
-          }
+          },
+          "nrOfSpecialties": { "type": "integer", "example": 1 }
         }
       },
       "Specialty": {
@@ -516,8 +546,17 @@
         "properties": {
           "id": { "type": "integer", "example": 1 },
           "date": { "type": "string", "format": "date", "example": "2023-01-01" },
-          "description": { "type": "string", "example": "rabies shot" },
+          "description": { "type": "string", "maxLength": 8192, "example": "rabies shot" },
           "petId": { "type": "integer", "example": 1 }
+        }
+      },
+      "Visits": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Visit" }
+          }
         }
       },
       "OwnerDetails": {
