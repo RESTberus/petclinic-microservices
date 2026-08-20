@@ -13,7 +13,7 @@ COPY spring-petclinic-api-gateway spring-petclinic-api-gateway
 COPY spring-petclinic-admin-server spring-petclinic-admin-server
 
 ARG SERVICE_NAME
-RUN ./mvnw clean package -DskipTests -pl ${SERVICE_NAME} -am
+RUN chmod +x ./mvnw && ./mvnw clean package -DskipTests -pl ${SERVICE_NAME} -am
 
 # Download JaCoCo agent & CLI artifacts
 ARG JACOCO_VERSION=0.8.12
