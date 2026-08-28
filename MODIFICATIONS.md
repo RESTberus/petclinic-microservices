@@ -20,6 +20,7 @@ codebase relative to the pinned upstream commit.
 | `pom.xml` | Removed `spring-petclinic-genai-service` module entry |
 | `spring-petclinic-api-gateway/src/main/resources/application.yml` | Removed `/api/genai/**` route and `genaiCircuitBreaker` filter |
 | `spring-petclinic-api-gateway/src/main/resources/static/` | Deleted all AngularJS, HTML, CSS, JS, font, and image assets |
+| `spring-petclinic-api-gateway/src/main/java/.../ApiGatewayApplication.java` | Removed the `routerFunction()` bean and `indexHtml` resource that served `static/index.html`; with the frontend deleted, `GET /` threw `FileNotFoundException` (HTTP 500) |
 | `docker-compose.yml` | Removed `genai-service` definition and OpenAI environment variables |
 | `config/genai-service.yml` | Deleted vendored config file |
 | `scripts/run_all.sh` | Removed genai-service startup line |
@@ -70,7 +71,7 @@ codebase relative to the pinned upstream commit.
 | Path (in RESTberus) | Change |
 |------|--------|
 | `helm/petclinic-microservices/charts/petclinic-microservices/` | New Helm chart deploying all PetClinic services with JaCoCo, capture sidecar on API Gateway |
-| `specs/petclinic-microservices/petclinic-microservices.json` | New OpenAPI spec covering Gateway routes to Customers, Vets, and Visits |
+| `specs/petclinic-microservices/api-gateway.json` | New OpenAPI spec covering Gateway routes to Customers, Vets, and Visits (named after the `api-gateway` service so RESTberus's spec lookup finds it) |
 | `.gitignore` | Added `petclinic-microservices/` entry |
 
 **Reason**: RESTberus discovers charts under `helm/<system>/charts/<chart>/` and specs under `specs/<system>/<chart>.json`.
