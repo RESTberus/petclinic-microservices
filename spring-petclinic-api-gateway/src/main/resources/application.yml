@@ -38,6 +38,10 @@ spring:
                 - StripPrefix=2
   reactor:
     context-propagation: auto
+server:
+  error:
+    include-stacktrace: always
+    include-message: always
 ---
 spring:
   config:

@@ -7,6 +7,10 @@ spring:
     cache-names: vets
   profiles:
     active: production
+server:
+  error:
+    include-stacktrace: always
+    include-message: always
 
 ---
 spring:
